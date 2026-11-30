@@ -14,31 +14,11 @@ export default function Chats() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [refreshError, setRefreshError] = useState('');
   const [startError, setStartError] = useState('');
   const [startingUserId, setStartingUserId] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
-    let refreshTimer: number | undefined;
-
-    async function refreshChats() {
-      try {
-        const chatList = await getChats();
-        if (active) {
-          setChats(chatList);
-          setRefreshError('');
-        }
-      } catch (err) {
-        if (active) {
-          setRefreshError(err instanceof Error ? err.message : 'Could not refresh chats');
-        }
-      } finally {
-        if (active) {
-          refreshTimer = window.setTimeout(() => void refreshChats(), 5000);
-        }
-      }
-    }
 
     async function load() {
       try {
@@ -56,14 +36,12 @@ export default function Chats() {
       } finally {
         if (active) {
           setLoading(false);
-          refreshTimer = window.setTimeout(() => void refreshChats(), 5000);
         }
       }
     }
     void load();
     return () => {
       active = false;
-      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
     };
   }, []);
 
@@ -101,11 +79,6 @@ export default function Chats() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <h1 className="mb-7 text-3xl font-semibold tracking-tight text-[#1d1d1f]">Messages</h1>
-      {refreshError && (
-        <p role="alert" className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          Could not refresh chats: {refreshError}
-        </p>
-      )}
 
       <div className="relative mb-5">
         <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
