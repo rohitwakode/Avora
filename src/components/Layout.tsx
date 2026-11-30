@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Film, PlusSquare, MessageCircle, User as UserIcon, Search, Camera, Bell, CheckCheck, Heart, UserPlus } from 'lucide-react';
+import { Home, Film, PlusSquare, MessageCircle, User as UserIcon, Search, Camera, Bell } from 'lucide-react';
 import Avatar from '@/components/Avatar';
-import { getAllUsers, getChats, getNotifications, markAllNotificationsRead, markNotificationRead, mediaUrl } from '@/lib/api';
+import { getAllUsers, getChats, mediaUrl } from '@/lib/api';
 import { useSocket } from '@/context/SocketContext';
-import { timeAgo } from '@/lib/time';
-import type { MessRes, NotificationRes, UserRes } from '@/lib/types';
+import type { MessRes, UserRes } from '@/lib/types';
 
 const navItems = [
   { to: '/', icon: Home, label: 'Feed' },
@@ -26,16 +25,11 @@ export default function Layout({ me }: LayoutProps) {
   const [search, setSearch] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [users, setUsers] = useState<UserRes[]>([]);
-  const [notifications, setNotifications] = useState<NotificationRes[]>([]);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [notificationError, setNotificationError] = useState('');
   const [unreadChatIds, setUnreadChatIds] = useState<Set<number>>(new Set());
   const [messageToast, setMessageToast] = useState<MessRes | null>(null);
   const [messageToastChatId, setMessageToastChatId] = useState<number | null>(null);
   const [activeChatId, setActiveChatId] = useState<number | null>(null);
   const [chatIds, setChatIds] = useState<number[]>([]);
-  const mobileNotificationRef = useRef<HTMLDivElement>(null);
-  const desktopNotificationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     getAllUsers()
@@ -45,25 +39,14 @@ export default function Layout({ me }: LayoutProps) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getNotifications().catch(() => []), getChats().catch(() => [])])
-      .then(([items, chats]) => {
+    getChats()
+      .then((chats) => {
         if (active) {
-          setNotifications(items);
-          setNotificationError('');
           setChatIds(chats.map((chat) => chat.id));
-          const unread = new Set(
-            chats
-              .filter((chat) => chat.messages.some((message) => message.user.id !== me?.id))
-              .map((chat) => chat.id)
-          );
-          setUnreadChatIds(unread);
         }
       })
       .catch((error) => {
-        if (active) {
-          setNotifications([]);
-          setNotificationError(error instanceof Error ? error.message : 'Could not load notifications.');
-        }
+        if (active) console.error('Could not load chats for message alerts:', error);
       });
     return () => {
       active = false;
@@ -131,45 +114,11 @@ export default function Layout({ me }: LayoutProps) {
       )
     );
 
-    const destinations = [
-      `/user/queue/notifications`,
-      `/topic/notifications/${me?.id ?? ''}`,
-    ].filter((destination, index, all) => destination && all.indexOf(destination) === index);
-
-    const subscriptions = destinations.map((destination) =>
-      stompClient.subscribe(destination, (response) => {
-        try {
-          const incoming = JSON.parse(response.body) as NotificationRes;
-          setNotifications((previous) => {
-            const isDuplicate = previous.some((item) => String(item.id) === String(incoming.id));
-            return isDuplicate ? previous : [incoming, ...previous];
-          });
-        } catch (error) {
-          console.error('Could not process incoming notification:', error);
-        }
-      })
-    );
-
     return () => {
       chatSubscription.unsubscribe();
       topicSubscriptions.forEach((subscription) => subscription.unsubscribe());
-      subscriptions.forEach((subscription) => subscription.unsubscribe());
     };
   }, [activeChatId, chatIds, connected, me?.id, stompClient]);
-
-  useEffect(() => {
-    function closeNotifications(event: MouseEvent) {
-      const target = event.target as Node;
-      if (
-        !mobileNotificationRef.current?.contains(target) &&
-        !desktopNotificationRef.current?.contains(target)
-      ) {
-        setNotificationsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', closeNotifications);
-    return () => document.removeEventListener('mousedown', closeNotifications);
-  }, []);
 
   const suggestions = users
     .filter((user) => !search.trim() || user.name.toLowerCase().includes(search.trim().toLowerCase()))
@@ -181,67 +130,16 @@ export default function Layout({ me }: LayoutProps) {
     navigate(`/profile/${userId}`);
   }
 
-  function isNotificationRead(notification: NotificationRes) {
-    return notification.read === true || notification.isRead === true;
-  }
-
-  function notificationText(notification: NotificationRes) {
-    if (notification.message || notification.content || notification.title) {
-      return notification.message || notification.content || notification.title || '';
-    }
-    const actorName = notification.actor?.name || notification.user?.name;
-    switch ((notification.type || '').toLowerCase()) {
-      case 'like':
-      case 'post_like':
-        return `${actorName || 'Someone'} liked your post`;
-      case 'comment':
-      case 'post_comment':
-        return `${actorName || 'Someone'} commented on your post`;
-      case 'follow':
-        return `${actorName || 'Someone'} started following you`;
-      case 'message':
-        return `${actorName || 'Someone'} sent you a message`;
-      default:
-        return 'You have a new activity';
-    }
-  }
-
-  function notificationDestination(notification: NotificationRes) {
-    if (notification.targetUrl) return notification.targetUrl;
-    if (notification.link) return notification.link;
-    if (notification.chatId) return `/chats/${notification.chatId}`;
-    if (notification.postId) return `/`;
-    if (notification.reelId) return `/reels`;
-    const profileId = notification.profileId ?? notification.actor?.id ?? notification.user?.id;
-    if (profileId) return `/profile/${profileId}`;
-    return null;
-  }
-
-  async function openNotification(notification: NotificationRes) {
-    if (!isNotificationRead(notification)) {
-      setNotifications((previous) =>
-        previous.map((item) => item.id === notification.id ? { ...item, read: true } : item)
-      );
-      await markNotificationRead(notification.id);
-    }
-    setNotificationsOpen(false);
-    const destination = notificationDestination(notification);
-    if (destination) navigate(destination);
-  }
-
-  async function markAllRead() {
-    setNotifications((previous) => previous.map((item) => ({ ...item, read: true })));
-    await markAllNotificationsRead();
-  }
-
-  async function toggleNotifications() {
-    setNotificationsOpen((open) => !open);
+  async function enableMessageNotifications() {
     if ('Notification' in window && Notification.permission === 'default') {
-      await Notification.requestPermission();
+      try {
+        await Notification.requestPermission();
+      } catch (error) {
+        console.error('Could not request notification permission:', error);
+      }
     }
   }
 
-  const unreadCount = notifications.filter((notification) => !isNotificationRead(notification)).length;
   const unreadMessageCount = unreadChatIds.size;
 
   return (
@@ -252,21 +150,15 @@ export default function Layout({ me }: LayoutProps) {
             AVORA
           </span>
           <div className="flex items-center gap-1">
-            <div ref={mobileNotificationRef} className="relative">
-              <button
-                type="button"
-                onClick={() => void toggleNotifications()}
-                aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
-                className="relative rounded-full p-2 text-neutral-700 hover:bg-neutral-100"
-              >
-                <Bell className="h-5 w-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => void enableMessageNotifications()}
+              aria-label="Enable message notifications"
+              title="Enable browser message notifications"
+              className="rounded-full p-2 text-neutral-700 hover:bg-neutral-100"
+            >
+              <Bell className="h-5 w-5" />
+            </button>
             <button type="button" onClick={() => navigate('/create')} aria-label="Create a post" className="rounded-full p-2 text-[#0071e3] hover:bg-neutral-100">
               <Camera className="h-5 w-5" />
             </button>
@@ -363,21 +255,15 @@ export default function Layout({ me }: LayoutProps) {
                 </div>
               )}
             </div>
-            <div ref={desktopNotificationRef} className="absolute right-32">
-              <button
-                type="button"
-                onClick={() => void toggleNotifications()}
-                aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
-                className="relative rounded-full p-2 text-neutral-700 transition-colors hover:bg-neutral-100"
-              >
-                <Bell className="h-5 w-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => void enableMessageNotifications()}
+              aria-label="Enable message notifications"
+              title="Enable browser message notifications"
+              className="absolute right-32 rounded-full p-2 text-neutral-700 transition-colors hover:bg-neutral-100"
+            >
+              <Bell className="h-5 w-5" />
+            </button>
             <button
               type="button"
               onClick={() => navigate('/chats')}
@@ -392,76 +278,6 @@ export default function Layout({ me }: LayoutProps) {
           </div>
         </main>
       </div>
-
-      {notificationsOpen && (
-        <aside
-          aria-label="Notifications"
-          className="fixed right-3 top-16 z-50 w-[calc(100%-1.5rem)] max-w-sm overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.18)] md:right-6 md:top-[64px]"
-        >
-          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
-            <h2 className="font-semibold">Notifications</h2>
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={() => void markAllRead()}
-                className="flex items-center gap-1 text-xs font-semibold text-[#0071e3] hover:text-[#0062c4]"
-              >
-                <CheckCheck className="h-4 w-4" />
-                Mark all read
-              </button>
-            )}
-          </div>
-          <div className="max-h-[420px] overflow-y-auto p-2">
-            {notificationError ? (
-              <div className="px-5 py-10 text-center">
-                <Bell className="mx-auto mb-3 h-8 w-8 text-neutral-300" />
-                <p className="text-sm text-neutral-600">{notificationError}</p>
-              </div>
-            ) : notifications.length === 0 ? (
-              <div className="px-5 py-10 text-center">
-                <Bell className="mx-auto mb-3 h-8 w-8 text-neutral-300" />
-                <p className="text-sm font-medium text-neutral-700">You're all caught up</p>
-                <p className="mt-1 text-xs text-neutral-400">New activity will appear here.</p>
-              </div>
-            ) : (
-              notifications.map((notification) => {
-                const actor = notification.actor || notification.user;
-                const type = (notification.type || '').toLowerCase();
-                const NotificationIcon = type.includes('follow') ? UserPlus : Heart;
-                return (
-                  <button
-                    key={String(notification.id)}
-                    type="button"
-                    onClick={() => void openNotification(notification)}
-                    className={`flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-neutral-50 ${
-                      isNotificationRead(notification) ? 'opacity-70' : 'bg-blue-50/50'
-                    }`}
-                  >
-                    {actor?.image ? (
-                      <Avatar name={actor.name} image={mediaUrl(actor.image)} size="sm" />
-                    ) : (
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[#0071e3]">
-                        <NotificationIcon className="h-4 w-4" />
-                      </span>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-snug text-neutral-800">{notificationText(notification)}</p>
-                      {(notification.createdAt || notification.created_at) && (
-                        <p className="mt-1 text-xs text-neutral-400">
-                          {timeAgo(notification.createdAt || notification.created_at || '')}
-                        </p>
-                      )}
-                    </div>
-                    {!isNotificationRead(notification) && (
-                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#0071e3]" />
-                    )}
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </aside>
-      )}
 
       {messageToast && !activeChatId && (
         <button

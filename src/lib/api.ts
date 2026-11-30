@@ -2,7 +2,6 @@ import type {
   ChatRes,
   CommentRes,
   MessRes,
-  NotificationRes,
   PostRes,
   ProfileRes,
   ProfileResDto,
@@ -264,46 +263,3 @@ export function sendMessage(chatId: number, message: string, image?: File | null
   return form<MessRes>('/mess', fd);
 }
 
-// ---------- notifications ----------
-
-export async function getNotifications(): Promise<NotificationRes[]> {
-  let lastError: unknown;
-  for (const path of ['/notifications', '/api/notifications']) {
-    try {
-      const result = await get<NotificationRes[] | { notifications: NotificationRes[] }>(path);
-      return Array.isArray(result) ? result : result.notifications ?? [];
-    } catch (error) {
-      lastError = error;
-      // Try the alternate route used by older backend versions.
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error('Could not load notifications.');
-}
-
-export async function markNotificationRead(id: number | string): Promise<void> {
-  let lastError: unknown;
-  for (const path of [`/notifications/${encodeURIComponent(String(id))}/read`, `/api/notifications/${encodeURIComponent(String(id))}/read`]) {
-    try {
-      await request<void>(path, { method: 'PUT' });
-      return;
-    } catch (error) {
-      lastError = error;
-      // Try the alternate route used by older backend versions.
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error('Could not update the notification.');
-}
-
-export async function markAllNotificationsRead(): Promise<void> {
-  let lastError: unknown;
-  for (const path of ['/notifications/read-all', '/api/notifications/read-all']) {
-    try {
-      await request<void>(path, { method: 'PUT' });
-      return;
-    } catch (error) {
-      lastError = error;
-      // Try the alternate route used by older backend versions.
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error('Could not mark notifications as read.');
-}
