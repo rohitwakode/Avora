@@ -66,11 +66,6 @@ export default function Feed() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="mx-auto w-full max-w-[660px]">
-          <div className="mb-6">
-            <h1 className="text-3xl font-semibold tracking-tight text-[#1d1d1f]">For you</h1>
-            <p className="mt-1 text-sm text-neutral-500">Moments from your community.</p>
-          </div>
-
           {stories.length > 0 && (
             <section aria-label="Stories" className="mb-7 rounded-3xl border border-neutral-200/80 bg-white px-5 py-5 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
               <h2 className="mb-4 text-sm font-semibold text-neutral-800">Stories</h2>
@@ -96,6 +91,31 @@ export default function Feed() {
               </div>
             </section>
           )}
+
+          <section className="mb-7 rounded-3xl border border-neutral-200/80 bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.03)] lg:hidden">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-neutral-800">People to discover</h2>
+              <Link to="/chats" className="text-xs font-medium text-[#0071e3] hover:underline">
+                Messages
+              </Link>
+            </div>
+            {people.length === 0 ? (
+              <p className="text-sm text-neutral-500">More people will appear here as they join.</p>
+            ) : (
+              <div className="flex gap-3 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
+                {people.slice(0, 8).map((person) => (
+                  <Link
+                    key={person.id}
+                    to={`/profile/${person.id}`}
+                    className="flex w-20 shrink-0 flex-col items-center gap-2 rounded-xl p-2 text-center transition-colors hover:bg-neutral-50"
+                  >
+                    <Avatar name={person.name} image={person.image} size="md" />
+                    <span className="w-full truncate text-xs font-medium text-neutral-800">{person.name}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
 
           {posts.length === 0 ? (
             <div className="rounded-3xl border border-neutral-200/80 bg-white px-6 py-16 text-center shadow-[0_8px_30px_rgba(0,0,0,0.03)]">

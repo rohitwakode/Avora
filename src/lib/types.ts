@@ -66,3 +66,23 @@ export interface ChatRes {
   id: number;
   messages: MessRes[];
 }
+
+export interface NotificationRes {
+  id: number | string;
+  type?: string | null;
+  message?: string | null;
+  content?: string | null;
+  title?: string | null;
+  read?: boolean | null;
+  isRead?: boolean | null;
+  createdAt?: string | null;
+  created_at?: string | null;
+  actor?: UserRes | null;
+  user?: UserRes | null;
+  targetUrl?: string | null;
+  link?: string | null;
+  postId?: number | null;
+  reelId?: number | null;
+  chatId?: number | null;
+  profileId?: number | null;
+}
