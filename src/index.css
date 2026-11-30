@@ -78,4 +78,83 @@ article {
   border-color: var(--avora-border);
   background-color: var(--avora-surface);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 220ms ease, transform 220ms ease;
+}
+
+@keyframes avora-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes avora-message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes avora-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+main > div > * {
+  animation: avora-page-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+button:not(:disabled) {
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+button:not(:disabled):active {
+  filter: brightness(0.96);
+}
+
+article:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.09);
+}
+
+article > div > img {
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+article > div:hover > img {
+  transform: scale(1.015);
+}
+
+[class*="rounded-br-md"],
+[class*="rounded-bl-md"] {
+  animation: avora-message-enter 240ms ease-out both;
+}
+
+[class~="z-[60]"] {
+  animation: avora-toast-enter 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
