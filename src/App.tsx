@@ -1,5 +1,14 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes
+} from 'react-router-dom';
+
 import { MeProvider, useMe } from '@/lib/me';
+import { SocketProvider } from '@/context/SocketContext';
+
 import Layout from '@/components/Layout';
 import Auth from '@/pages/Auth';
 import Feed from '@/pages/Feed';
@@ -12,6 +21,7 @@ import Settings from '@/pages/Settings';
 
 function AuthedApp() {
   const { me, loading } = useMe();
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7]">
@@ -19,8 +29,18 @@ function AuthedApp() {
       </div>
     );
   }
-  if (!me) return <Navigate to="/auth" replace />;
-  return <Layout me={me} />;
+
+  if (!me) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  const token = localStorage.getItem('token');
+
+  return (
+    <SocketProvider token={token}>
+      <Layout me={me} />
+    </SocketProvider>
+  );
 }
 
 export default function App() {
@@ -29,6 +49,7 @@ export default function App() {
       <MeProvider>
         <Routes>
           <Route path="/auth" element={<Auth />} />
+
           <Route path="/" element={<AuthedApp />}>
             <Route index element={<Feed />} />
             <Route path="reels" element={<ReelsPage />} />
@@ -39,7 +60,11 @@ export default function App() {
             <Route path="profile/:id" element={<Profile />} />
             <Route path="settings" element={<Settings />} />
           </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
         </Routes>
       </MeProvider>
     </BrowserRouter>
