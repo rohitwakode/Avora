@@ -20,12 +20,15 @@ export default function ChatRoom() {
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [refreshError, setRefreshError] = useState('');
   const [sendError, setSendError] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
+    let initialLoad = true;
+    let refreshTimer: number | undefined;
     if (!validChatId) {
       setLoadError('Invalid conversation.');
       setLoading(false);
@@ -38,19 +41,37 @@ export default function ChatRoom() {
     setLoadError('');
     setMessages([]);
 
-    async function load() {
+    async function refreshMessages() {
       try {
         const list = await getMessages(chatId);
-        if (active) setMessages(list);
+        if (active) {
+          setMessages((current) => {
+            const currentIds = new Set(current.map((message) => message.id));
+            return [...current, ...list.filter((message) => !currentIds.has(message.id))];
+          });
+          setLoadError('');
+          setRefreshError('');
+        }
       } catch (err) {
-        if (active) setLoadError(err instanceof Error ? err.message : 'Could not load messages.');
+        if (active) {
+          const message = err instanceof Error ? err.message : 'Could not load messages.';
+          if (initialLoad) setLoadError(message);
+          else setRefreshError(message);
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          if (initialLoad) {
+            setLoading(false);
+            initialLoad = false;
+          }
+          refreshTimer = window.setTimeout(() => void refreshMessages(), 5000);
+        }
       }
     }
-    load();
+    void refreshMessages();
     return () => {
       active = false;
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
     };
   }, [chatId, validChatId]);
 
@@ -109,6 +130,11 @@ export default function ChatRoom() {
         {!loading && loadError && (
           <p role="alert" className="mx-auto max-w-sm rounded-lg bg-rose-50 px-3 py-2 text-center text-sm text-rose-700">
             {loadError}
+          </p>
+        )}
+        {refreshError && (
+          <p role="alert" className="mx-auto max-w-sm rounded-lg bg-rose-50 px-3 py-2 text-center text-sm text-rose-700">
+            Could not refresh messages: {refreshError}
           </p>
         )}
         {!loading && !loadError && messages.length === 0 && (
