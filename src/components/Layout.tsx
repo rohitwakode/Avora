@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Film, PlusSquare, MessageCircle, User as UserIcon, Search, Camera, Bell } from 'lucide-react';
+import { Home, Film, PlusSquare, MessageCircle, User as UserIcon, Search, Camera } from 'lucide-react';
 import Avatar from '@/components/Avatar';
-import { getAllUsers, getChats, mediaUrl } from '@/lib/api';
+import { getAllUsers, getChats } from '@/lib/api';
 import { useSocket } from '@/context/SocketContext';
 import type { MessRes, UserRes } from '@/lib/types';
 
@@ -92,30 +92,21 @@ export default function Layout({ me }: LayoutProps) {
           setMessageToast(message);
           setMessageToastChatId(chatId);
 
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification(`New message from ${message.user.name}`, {
-              body: message.content || 'Sent you an attachment',
-              icon: message.user.image ? mediaUrl(message.user.image) ?? undefined : undefined,
-              tag: `chat-${chatId}`,
-            });
-          }
         }
       } catch (error) {
         console.error('Could not process incoming message:', error);
       }
     }
 
-    const chatSubscription = stompClient.subscribe('/user/queue/messages', (response) =>
-      handleIncomingMessage(response.body)
-    );
-    const topicSubscriptions = chatIds.map((chatId) =>
+    const topicSubscriptions = chatIds
+      .filter((chatId) => chatId !== activeChatId)
+      .map((chatId) =>
       stompClient.subscribe(`/topic/chat/${chatId}`, (response) =>
         handleIncomingMessage(response.body, chatId)
       )
     );
 
     return () => {
-      chatSubscription.unsubscribe();
       topicSubscriptions.forEach((subscription) => subscription.unsubscribe());
     };
   }, [activeChatId, chatIds, connected, me?.id, stompClient]);
@@ -130,16 +121,6 @@ export default function Layout({ me }: LayoutProps) {
     navigate(`/profile/${userId}`);
   }
 
-  async function enableMessageNotifications() {
-    if ('Notification' in window && Notification.permission === 'default') {
-      try {
-        await Notification.requestPermission();
-      } catch (error) {
-        console.error('Could not request notification permission:', error);
-      }
-    }
-  }
-
   const unreadMessageCount = unreadChatIds.size;
 
   return (
@@ -150,15 +131,6 @@ export default function Layout({ me }: LayoutProps) {
             AVORA
           </span>
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => void enableMessageNotifications()}
-              aria-label="Enable message notifications"
-              title="Enable browser message notifications"
-              className="rounded-full p-2 text-neutral-700 hover:bg-neutral-100"
-            >
-              <Bell className="h-5 w-5" />
-            </button>
             <button type="button" onClick={() => navigate('/create')} aria-label="Create a post" className="rounded-full p-2 text-[#0071e3] hover:bg-neutral-100">
               <Camera className="h-5 w-5" />
             </button>
@@ -217,64 +189,57 @@ export default function Layout({ me }: LayoutProps) {
         </aside>
 
         <main className="min-w-0 flex-1 bg-[#f5f5f7] pb-20 md:pb-0">
-          <header className="sticky top-0 z-30 hidden h-[72px] items-center justify-center border-b border-neutral-200/80 bg-white/80 px-6 backdrop-blur-xl md:flex">
-            <div className="relative w-full max-w-[360px]">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
-              <input
-                type="search"
-                placeholder="Search people"
-                value={search}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
-                onChange={(event) => setSearch(event.target.value)}
-                className="h-11 w-full rounded-full border border-neutral-200/80 bg-neutral-100/80 pl-12 pr-4 text-sm outline-none transition focus:border-[#0071e3]/40 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
-              />
-              {searchFocused && (
-                <div
-                  className="absolute left-0 right-0 top-[52px] z-50 rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl"
-                  onMouseDown={(event) => event.preventDefault()}
-                >
-                  <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                    {search.trim() ? 'People' : 'Suggested people'}
-                  </p>
-                  {suggestions.length === 0 ? (
-                    <p className="px-3 py-2 text-sm text-neutral-400">No users found.</p>
-                  ) : (
-                    suggestions.map((user) => (
-                      <button
-                        key={user.id}
-                        type="button"
-                        onClick={() => openProfile(user.id)}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-neutral-50"
-                      >
-                        <Avatar name={user.name} image={user.image} size="sm" />
-                        <span className="truncate text-sm font-medium">{user.name}</span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => void enableMessageNotifications()}
-              aria-label="Enable message notifications"
-              title="Enable browser message notifications"
-              className="absolute right-32 rounded-full p-2 text-neutral-700 transition-colors hover:bg-neutral-100"
-            >
-              <Bell className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/chats')}
-              className="absolute right-6 hidden items-center gap-2 text-sm font-semibold text-neutral-700 lg:flex"
-            >
-              <MessageCircle className="h-5 w-5" />
-              Messages
-            </button>
-          </header>
+          {!location.pathname.startsWith('/chats') && (
+            <header className="sticky top-0 z-30 hidden h-[72px] items-center justify-center border-b border-neutral-200/80 bg-white/80 px-6 backdrop-blur-xl md:flex">
+              <div className="relative w-full max-w-[360px]">
+                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="search"
+                  placeholder="Search people"
+                  value={search}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
+                  onChange={(event) => setSearch(event.target.value)}
+                  className="h-11 w-full rounded-full border border-neutral-200/80 bg-neutral-100/80 pl-12 pr-4 text-sm outline-none transition focus:border-[#0071e3]/40 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+                />
+                {searchFocused && (
+                  <div
+                    className="absolute left-0 right-0 top-[52px] z-50 rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl"
+                    onMouseDown={(event) => event.preventDefault()}
+                  >
+                    <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                      {search.trim() ? 'People' : 'Suggested people'}
+                    </p>
+                    {suggestions.length === 0 ? (
+                      <p className="px-3 py-2 text-sm text-neutral-400">No users found.</p>
+                    ) : (
+                      suggestions.map((user) => (
+                        <button
+                          key={user.id}
+                          type="button"
+                          onClick={() => openProfile(user.id)}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-neutral-50"
+                        >
+                          <Avatar name={user.name} image={user.image} size="sm" />
+                          <span className="truncate text-sm font-medium">{user.name}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/chats')}
+                className="absolute right-6 hidden items-center gap-2 text-sm font-semibold text-neutral-700 lg:flex"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Messages
+              </button>
+            </header>
+          )}
           <div className="mx-auto max-w-[1400px]">
-            <Outlet />
+            <Outlet context={{ unreadChatIds }} />
           </div>
         </main>
       </div>

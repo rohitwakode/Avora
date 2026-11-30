@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { Loader2, MessageCircle, Search } from 'lucide-react';
 import Avatar from '@/components/Avatar';
 import { createChat, getAllUsers, getChats, getMe } from '@/lib/api';
@@ -8,6 +8,7 @@ import { timeAgo } from '@/lib/time';
 
 export default function Chats() {
   const navigate = useNavigate();
+  const { unreadChatIds } = useOutletContext<{ unreadChatIds: Set<number> }>();
   const [chats, setChats] = useState<ChatRes[]>([]);
   const [users, setUsers] = useState<UserRes[]>([]);
   const [currentUserId, setCurrentUserId] = useState<number>();
@@ -117,7 +118,7 @@ export default function Chats() {
         </div>
       )}
 
-      <div className="space-y-1 rounded-3xl border border-neutral-200/80 bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+      <div className="space-y-1 rounded-3xl border border-neutral-200/80 bg-white/80 p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
         {chats.length === 0 && search.length === 0 && (
           <p className="text-sm text-neutral-400 py-8 text-center">
             No conversations yet. Search for someone to start chatting.
@@ -126,22 +127,33 @@ export default function Chats() {
         {chats.map((chat) => {
           const last = chat.messages[chat.messages.length - 1];
           const otherUser = chat.messages.find((message) => message.user.id !== currentUserId)?.user ?? last?.user;
+          const unread = unreadChatIds.has(chat.id);
           return (
             <button
               key={chat.id}
               type="button"
               onClick={() => navigate(`/chats/${chat.id}`)}
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-neutral-50"
+              aria-label={`${otherUser?.name ?? `Chat ${chat.id}`}${unread ? ', unread message' : ''}`}
+              className={`flex w-full items-center gap-3 rounded-2xl px-4 py-4 text-left transition-colors ${
+                unread ? 'bg-blue-50 hover:bg-blue-100' : 'hover:bg-neutral-50'
+              }`}
             >
               <Avatar name={otherUser?.name} image={otherUser?.image} size="md" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold truncate">
+                <p className="truncate text-sm font-medium text-neutral-700">
                   {otherUser?.name ?? `Chat ${chat.id}`}
                 </p>
-                <p className="text-sm text-neutral-500 truncate">
+                <p className={`truncate text-sm ${unread ? 'font-semibold text-neutral-700' : 'text-neutral-500'}`}>
                   {last?.content || 'Start the conversation'}
                 </p>
               </div>
+              {unread && (
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.75)]"
+                  aria-label="Unread"
+                  title="Unread message"
+                />
+              )}
               {last?.createdAt && (
                 <span className="text-xs text-neutral-400 shrink-0">
                   {timeAgo(last.createdAt)}

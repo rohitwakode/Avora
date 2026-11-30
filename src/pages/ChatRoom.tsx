@@ -199,6 +199,29 @@ export default function ChatRoom() {
 
   }, [chatId, connected, validChatId, stompClient]);
 
+  // Keep the conversation current when REST-sent messages are not broadcast over WebSocket.
+  useEffect(() => {
+    if (!validChatId) return;
+
+    let active = true;
+    const interval = window.setInterval(() => {
+      getMessages(chatId)
+        .then((list) => {
+          if (active) {
+            setMessages((previous) => mergeMessages(previous, list));
+          }
+        })
+        .catch((error) => {
+          console.error('Message polling failed:', error);
+        });
+    }, 3000);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [chatId, validChatId]);
+
 
   // Auto scroll when messages arrive
   useEffect(() => {
@@ -233,50 +256,12 @@ export default function ChatRoom() {
 
     if ((!content && !image) || sending) return;
 
-    if (!connected || !stompClient.connected) {
-
-      setSendError(
-        'Not connected. Please wait for reconnection.'
-      );
-
-      return;
-    }
-
     setSending(true);
     setSendError('');
 
     try {
-
-      // Image messages continue using REST API
-      if (image) {
-
-        const created = await sendMessage(
-          chatId,
-          content,
-          image
-        );
-
-        // Add sender's message locally.
-        // Duplicate WebSocket broadcasts are automatically ignored.
-        setMessages((previous) =>
-          mergeMessages(previous, [created])
-        );
-
-      } else {
-
-        // Text messages use WebSocket
-        stompClient.publish({
-
-          destination: '/app/chat.send',
-
-          body: JSON.stringify({
-            chat_id: chatId,
-            message: content
-          })
-
-        });
-
-      }
+      const created = await sendMessage(chatId, content, image);
+      setMessages((previous) => mergeMessages(previous, [created]));
 
       setText('');
 
@@ -348,7 +333,7 @@ export default function ChatRoom() {
           size="sm"
         />
 
-        <span className="font-semibold text-sm">
+        <span className="text-sm font-semibold text-neutral-600">
           {otherUser?.name ?? `Chat ${chatId}`}
         </span>
 
@@ -512,8 +497,7 @@ export default function ChatRoom() {
           type="submit"
           disabled={
             sending ||
-            (!text.trim() && !image) ||
-            !connected
+            (!text.trim() && !image)
           }
           className="p-2 text-[#0071e3] disabled:opacity-40"
           aria-label="Send"

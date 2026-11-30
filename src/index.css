@@ -6,6 +6,10 @@
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
   color: #1d1d1f;
   background: #f5f5f7;
+  color-scheme: light;
+  --avora-accent: #0071e3;
+  --avora-surface: #fff;
+  --avora-border: rgba(29, 29, 31, 0.1);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -15,13 +19,26 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #f5f5f7;
+  color: #1d1d1f;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(0, 113, 227, 0.07), transparent 55%),
+    #f5f5f7;
 }
 
 button,
 input,
 textarea {
   font: inherit;
+}
+
+input,
+textarea {
+  color: #1d1d1f;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #86868b;
 }
 
 button {
@@ -32,13 +49,13 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #0071e3;
+  outline: 2px solid var(--avora-accent);
   outline-offset: 3px;
 }
 
 ::selection {
   color: #1d1d1f;
-  background: #dbeafe;
+  background: #cce4ff;
 }
 
 ::-webkit-scrollbar {
@@ -50,5 +67,15 @@ textarea:focus-visible {
   border: 3px solid transparent;
   border-radius: 999px;
   background-clip: padding-box;
-  background-color: #d4d4d4;
+  background-color: #d2d2d7;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1a6;
+}
+
+article {
+  border-color: var(--avora-border);
+  background-color: var(--avora-surface);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
 }
