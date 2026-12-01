@@ -135,12 +135,12 @@ export default function Chats() {
               onClick={() => navigate(`/chats/${chat.id}`)}
               aria-label={`${otherUser?.name ?? `Chat ${chat.id}`}${unread ? ', unread message' : ''}`}
               className={`flex w-full items-center gap-3 rounded-2xl px-4 py-4 text-left transition-colors ${
-                unread ? 'bg-blue-50 hover:bg-blue-100' : 'hover:bg-neutral-50'
+                unread ? 'bg-emerald-50/80 hover:bg-emerald-100/80' : 'hover:bg-neutral-50'
               }`}
             >
               <Avatar name={otherUser?.name} image={otherUser?.image} size="md" />
               <div className="flex-1 min-w-0">
-                <p className="truncate text-sm font-medium text-neutral-700">
+                <p className={`truncate text-sm text-neutral-700 ${unread ? 'font-semibold' : 'font-medium'}`}>
                   {otherUser?.name ?? `Chat ${chat.id}`}
                 </p>
                 <p className={`truncate text-sm ${unread ? 'font-semibold text-neutral-700' : 'text-neutral-500'}`}>
@@ -148,11 +148,10 @@ export default function Chats() {
                 </p>
               </div>
               {unread && (
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.75)]"
-                  aria-label="Unread"
-                  title="Unread message"
-                />
+                <span className="relative flex h-3 w-3 shrink-0" aria-label="Unread" title="Unread message">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.9)]" />
+                </span>
               )}
               {last?.createdAt && (
                 <span className="text-xs text-neutral-400 shrink-0">
