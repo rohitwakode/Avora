@@ -43,9 +43,9 @@ export default function Create() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="mb-7 text-center text-3xl font-semibold tracking-tight text-[#1d1d1f]">Create something</h1>
+      <h1 className="mb-7 text-center text-3xl font-semibold tracking-tight text-neutral-900">Create something</h1>
 
-      <div className="mb-6 flex gap-2 rounded-full border border-neutral-200/80 bg-white p-1.5 shadow-sm">
+      <div className="mb-6 flex gap-2 rounded-full border border-neutral-200/80 bg-surface p-1.5 shadow-sm">
         {(
           [
             ['post', 'Post', ImageIcon],
@@ -74,7 +74,7 @@ export default function Create() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5 rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-7">
+      <form onSubmit={handleSubmit} className="space-y-5 rounded-3xl border border-neutral-200/80 bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-7">
         <label className="block">
           <input
             type="file"
@@ -83,7 +83,7 @@ export default function Create() {
             required
             className="hidden"
           />
-          <div className="flex min-h-72 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-[#f5f5f7] p-4 transition-colors hover:border-[#0071e3]/50 hover:bg-blue-50/50">
+          <div className="flex min-h-72 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-neutral-100 p-4 transition-colors hover:border-accent/50 hover:bg-blue-50/50">
             {preview ? (
               tab === 'reel' ? (
                 <video src={preview} className="max-h-56 rounded-lg" muted playsInline />
@@ -111,7 +111,7 @@ export default function Create() {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title"
             required
-            className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm focus:border-[#0071e3]/50 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+            className="w-full rounded-xl border border-neutral-300 bg-surface px-4 py-3 text-sm focus:border-accent/50 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
           />
         )}
 
@@ -120,7 +120,7 @@ export default function Create() {
           onChange={(e) => setCaption(e.target.value)}
           placeholder={tab === 'story' ? 'Caption (optional)' : 'Write a caption...'}
           rows={3}
-          className="w-full resize-none rounded-xl border border-neutral-300 px-4 py-3 text-sm focus:border-[#0071e3]/50 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+          className="w-full resize-none rounded-xl border border-neutral-300 bg-surface px-4 py-3 text-sm focus:border-accent/50 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
         />
 
         {error && (
@@ -132,7 +132,7 @@ export default function Create() {
         <button
           type="submit"
           disabled={!file || busy}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0071e3] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0062c4] disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-accent-strong py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           Share {tab}

@@ -24,8 +24,8 @@ function AuthedApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7]">
-        <div className="h-10 w-10 rounded-full border-4 border-neutral-200 border-t-[#0071e3] animate-spin" />
+      <div className="flex min-h-screen items-center justify-center bg-app">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-200 border-t-accent" />
       </div>
     );
   }

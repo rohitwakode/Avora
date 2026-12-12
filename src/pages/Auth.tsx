@@ -91,8 +91,8 @@ export default function Auth() {
           : 'Join AVORA and share moments with the people you love.';
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f5f5f7] p-4 sm:p-8">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.08)] md:min-h-[640px] md:grid-cols-[0.95fr_1.05fr]">
+    <main className="flex min-h-screen items-center justify-center bg-transparent p-4 sm:p-8">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-neutral-200/80 bg-surface shadow-[0_20px_70px_rgba(0,0,0,0.08)] md:min-h-[640px] md:grid-cols-[0.95fr_1.05fr]">
         <div className="relative hidden min-h-[640px] overflow-hidden md:flex md:flex-col md:justify-between md:p-10">
         <img
           className="absolute inset-0 h-full w-full object-cover"
@@ -111,7 +111,7 @@ export default function Auth() {
 
         <section className="flex w-full flex-col items-center justify-center px-6 py-12 sm:px-10 md:px-12">
         <div className="mb-8 w-full max-w-sm text-center">
-          <p className="mb-6 text-sm font-bold tracking-[0.3em] text-[#0071e3] md:hidden">AVORA</p>
+          <p className="mb-6 text-sm font-bold tracking-[0.3em] text-accent md:hidden">AVORA</p>
           <h1 className="text-4xl font-medium text-gray-900">{heading}</h1>
           <p className="mt-3 text-sm text-gray-500/90">{description}</p>
         </div>
@@ -216,7 +216,7 @@ export default function Auth() {
                 setError('');
                 setSuccess('');
               }}
-              className="mt-5 self-end text-sm text-gray-500/80 underline underline-offset-2 hover:text-[#0071e3]"
+              className="mt-5 self-end text-sm text-gray-500/80 underline underline-offset-2 hover:text-accent"
             >
               Forgot password?
             </button>
@@ -236,7 +236,7 @@ export default function Auth() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0071e3] text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-accent-strong text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {resetStep === 'email'
@@ -261,7 +261,7 @@ export default function Auth() {
                     setError('');
                     setSuccess('');
                   }}
-                  className="font-medium text-[#0071e3] hover:underline"
+                  className="font-medium text-accent hover:underline"
                 >
                   Change email
                 </button>
@@ -295,7 +295,7 @@ export default function Auth() {
                   setError('');
                   setSuccess('');
                 }}
-                className="font-medium text-[#0071e3] hover:underline"
+                className="font-medium text-accent hover:underline"
               >
                 {mode === 'login' ? 'Sign up' : 'Sign in'}
               </button>

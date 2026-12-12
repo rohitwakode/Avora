@@ -67,7 +67,7 @@ export default function Feed() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="mx-auto w-full max-w-[660px]">
           {stories.length > 0 && (
-            <section aria-label="Stories" className="mb-7 rounded-3xl border border-neutral-200/80 bg-white px-5 py-5 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
+            <section aria-label="Stories" className="mb-7 rounded-3xl border border-neutral-200/80 bg-surface px-5 py-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
               <h2 className="mb-4 text-sm font-semibold text-neutral-800">Stories</h2>
               <div className="flex gap-5 overflow-x-auto [&::-webkit-scrollbar]:hidden">
                 {stories.map((s) => (
@@ -92,10 +92,10 @@ export default function Feed() {
             </section>
           )}
 
-          <section className="mb-7 rounded-3xl border border-neutral-200/80 bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.03)] lg:hidden">
+          <section className="mb-7 rounded-3xl border border-neutral-200/80 bg-surface p-4 shadow-[0_8px_30px_rgba(0,0,0,0.04)] lg:hidden">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-neutral-800">People to discover</h2>
-              <Link to="/chats" className="text-xs font-medium text-[#0071e3] hover:underline">
+              <Link to="/chats" className="text-xs font-medium text-accent hover:underline">
                 Messages
               </Link>
             </div>
@@ -118,12 +118,12 @@ export default function Feed() {
           </section>
 
           {posts.length === 0 ? (
-            <div className="rounded-3xl border border-neutral-200/80 bg-white px-6 py-16 text-center shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
+            <div className="rounded-3xl border border-neutral-200/80 bg-surface px-6 py-16 text-center shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
               <p className="text-lg font-medium text-neutral-800">Your feed is ready for its first moment.</p>
               <p className="mt-2 text-sm text-neutral-500">Share a photo or follow people to fill your feed.</p>
               <Link
                 to="/create"
-                className="mt-5 inline-flex rounded-full bg-[#0071e3] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0062c4]"
+                className="mt-5 inline-flex rounded-full bg-accent-strong px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
               >
                 Create a post
               </Link>
@@ -139,7 +139,7 @@ export default function Feed() {
 
         <aside className="sticky top-24 hidden h-fit space-y-5 lg:block">
           {me && (
-            <section className="rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
+            <section className="rounded-3xl border border-neutral-200/80 bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
               <div className="flex items-center gap-3">
                 <Avatar name={me.name} image={me.image} size="md" />
                 <div className="min-w-0">
@@ -149,16 +149,16 @@ export default function Feed() {
               </div>
               <Link
                 to="/profile"
-                className="mt-4 block rounded-full bg-[#f5f5f7] py-2.5 text-center text-sm font-medium text-[#0071e3] transition-colors hover:bg-blue-50"
+                className="mt-4 block rounded-full bg-neutral-100 py-2.5 text-center text-sm font-medium text-accent transition-colors hover:bg-blue-50"
               >
                 View profile
               </Link>
             </section>
           )}
-          <section className="rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
+          <section className="rounded-3xl border border-neutral-200/80 bg-surface p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-neutral-800">People to discover</h2>
-              <Link to="/chats" className="text-xs font-medium text-[#0071e3] hover:underline">
+              <Link to="/chats" className="text-xs font-medium text-accent hover:underline">
                 Messages
               </Link>
             </div>
@@ -174,7 +174,7 @@ export default function Feed() {
                   >
                     <Avatar name={person.name} image={person.image} size="sm" />
                     <span className="truncate text-sm font-medium text-neutral-800">{person.name}</span>
-                    <span className="ml-auto text-xs font-medium text-[#0071e3]">View</span>
+                    <span className="ml-auto text-xs font-medium text-accent">View</span>
                   </Link>
                 ))}
               </div>

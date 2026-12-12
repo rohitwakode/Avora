@@ -99,13 +99,13 @@ export default function Settings() {
         >
           <ArrowLeft className="h-5 w-5 text-neutral-600" />
         </button>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#1d1d1f]">
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
           {view === 'edit' ? 'Edit profile' : view === 'saved' ? 'Saved posts' : view === 'liked' ? 'Liked posts' : 'Settings'}
         </h1>
       </div>
 
       {view === 'menu' ? (
-        <div className="space-y-1 rounded-3xl border border-neutral-200/80 bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+        <div className="space-y-1 rounded-3xl border border-neutral-200/80 bg-surface p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
           <button
             type="button"
             onClick={() => {
@@ -153,7 +153,7 @@ export default function Settings() {
           </button>
         </div>
       ) : view === 'edit' ? (
-        <form onSubmit={handleSave} className="space-y-4 rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+        <form onSubmit={handleSave} className="space-y-4 rounded-3xl border border-neutral-200/80 bg-surface p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
           <div className="flex items-center gap-4">
             <Avatar name={me.name} image={me.image} size="lg" />
             <div>
@@ -168,7 +168,7 @@ export default function Settings() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-xl border border-neutral-200 px-4 py-3 text-sm focus:border-[#0071e3]/40 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+              className="w-full rounded-xl border border-neutral-200 bg-surface px-4 py-3 text-sm focus:border-accent/40 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
             />
           </label>
 
@@ -187,7 +187,7 @@ export default function Settings() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-full bg-[#0071e3] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0062c4] disabled:opacity-60"
+            className="w-full rounded-full bg-accent-strong py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
           >
             {saving ? 'Saving...' : 'Save changes'}
           </button>

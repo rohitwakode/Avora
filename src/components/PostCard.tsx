@@ -96,7 +96,7 @@ export default function PostCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+    <article className="group overflow-hidden rounded-3xl border border-neutral-200/80 bg-surface shadow-[0_8px_30px_rgba(0,0,0,0.05)] transition-all hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_14px_36px_rgba(0,0,0,0.1)]">
       <header className="flex items-center gap-3 px-5 py-4">
         <button
           type="button"
@@ -117,10 +117,10 @@ export default function PostCard({
 
       {img ? (
         <div className="overflow-hidden bg-neutral-100">
-          <img src={img} alt={post.caption || `Post by ${post.user.name}`} className="max-h-[720px] w-full object-cover" loading="lazy" />
+          <img src={img} alt={post.caption || `Post by ${post.user.name}`} className="max-h-[720px] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]" loading="lazy" />
         </div>
       ) : (
-        <div className="flex min-h-56 items-center justify-center bg-[#f5f5f7] px-8 py-12 text-center">
+        <div className="flex min-h-56 items-center justify-center bg-neutral-100 px-8 py-12 text-center">
           {post.caption && <p className="text-xl font-semibold leading-relaxed">{post.caption}</p>}
         </div>
       )}
@@ -189,7 +189,7 @@ export default function PostCard({
               <button
                 type="submit"
                 disabled={busy || !commentText.trim()}
-                className="px-2 text-sm font-semibold text-[#0071e3] disabled:opacity-40"
+                className="px-2 text-sm font-semibold text-accent disabled:opacity-40"
               >
                 <Send className="h-5 w-5" />
               </button>

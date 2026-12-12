@@ -42,7 +42,7 @@ export default function ReelsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-[calc(100dvh-8rem)] items-center justify-center bg-[#f5f5f7] text-neutral-400 md:h-[calc(100dvh-72px)]">
+      <div className="flex h-[calc(100dvh-8rem)] items-center justify-center bg-transparent text-neutral-400 md:h-[calc(100dvh-72px)]">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -50,14 +50,14 @@ export default function ReelsPage() {
 
   if (reels.length === 0) {
     return (
-      <div className="flex h-[calc(100dvh-8rem)] items-center justify-center bg-[#f5f5f7] px-6 text-center text-sm text-neutral-500 md:h-[calc(100dvh-72px)]">
+      <div className="flex h-[calc(100dvh-8rem)] items-center justify-center bg-transparent px-6 text-center text-sm text-neutral-500 md:h-[calc(100dvh-72px)]">
         <p>{loadError || 'No reels yet.'}</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[calc(100dvh-8rem)] snap-y snap-mandatory overflow-y-auto scroll-smooth bg-[#f5f5f7] md:h-[calc(100dvh-72px)]">
+    <div className="h-[calc(100dvh-8rem)] snap-y snap-mandatory overflow-y-auto scroll-smooth bg-transparent md:h-[calc(100dvh-72px)]">
       {reels.map((reel, i) => (
         <ReelItem
           key={reel.id}
@@ -215,7 +215,7 @@ function ReelItem({ reel, index, videoRefs, muted, onToggleMute, currentUserId }
               role="dialog"
               aria-modal="true"
               aria-label="Reel comments"
-              className="flex max-h-[70%] w-full flex-col rounded-t-2xl bg-white text-neutral-900"
+              className="flex max-h-[70%] w-full flex-col rounded-t-2xl bg-surface text-neutral-900"
               onClick={(event) => event.stopPropagation()}
             >
               <header className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
@@ -253,7 +253,7 @@ function ReelItem({ reel, index, videoRefs, muted, onToggleMute, currentUserId }
                 <button
                   type="submit"
                   disabled={commentBusy || !commentText.trim()}
-                  className="text-sm font-semibold text-[#0095f6] disabled:opacity-40"
+                  className="text-sm font-semibold text-accent disabled:opacity-40"
                 >
                   {commentBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                 </button>
