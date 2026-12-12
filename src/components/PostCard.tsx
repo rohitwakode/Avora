@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bookmark, Heart, MessageCircle, Send } from 'lucide-react';
 import Avatar from '@/components/Avatar';
 import CommentList from '@/components/CommentList';
+import SharePostDialog from '@/components/SharePostDialog';
 import { commentOnPost, likePost, mediaUrl, savePost } from '@/lib/api';
 import type { PostRes } from '@/lib/types';
 import { timeAgo } from '@/lib/time';
@@ -35,6 +36,7 @@ export default function PostCard({
   const [comments, setComments] = useState(post.comments);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [showShareDialog, setShowShareDialog] = useState(false);
 
   const img = mediaUrl(post.image);
 
@@ -145,6 +147,14 @@ export default function PostCard({
           </button>
           <button
             type="button"
+            onClick={() => setShowShareDialog(true)}
+            aria-label="Share post in a message"
+            className="hover:text-neutral-500"
+          >
+            <Send className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
             onClick={toggleSave}
             disabled={saveBusy}
             className="ml-auto hover:text-neutral-500"
@@ -197,6 +207,12 @@ export default function PostCard({
           </div>
         )}
       </div>
+      {showShareDialog && (
+        <SharePostDialog
+          postId={post.id}
+          onClose={() => setShowShareDialog(false)}
+        />
+      )}
     </article>
   );
 }

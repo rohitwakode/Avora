@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ImagePlus,
@@ -22,6 +22,24 @@ import { timeAgo } from '@/lib/time';
 type ChatMessage = Awaited<
   ReturnType<typeof getMessages>
 >[number];
+
+function renderMessageContent(content: string, outgoing: boolean) {
+  return content.split(/(\/posts\/\d+)/g).map((part, index) => (
+    /^\/posts\/\d+$/.test(part) ? (
+      <Link
+        key={`${part}-${index}`}
+        to={part}
+        className={`font-semibold underline underline-offset-2 ${
+          outgoing ? 'text-blue-200 hover:text-white' : 'text-accent hover:text-blue-700'
+        }`}
+      >
+        View post
+      </Link>
+    ) : (
+      <span key={`${index}-${part}`}>{part}</span>
+    )
+  ));
+}
 
 function mergeMessages(
   previous: ChatMessage[],
@@ -353,7 +371,7 @@ export default function ChatRoom() {
 
                 {m.content && (
                   <p className="whitespace-pre-wrap break-words leading-relaxed">
-                    {m.content}
+                    {renderMessageContent(m.content, mine)}
                   </p>
                 )}
 

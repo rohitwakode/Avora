@@ -18,6 +18,7 @@ import ChatRoom from '@/pages/ChatRoom';
 import Profile from '@/pages/Profile';
 import Create from '@/pages/Create';
 import Settings from '@/pages/Settings';
+import PostDetail from '@/pages/PostDetail';
 
 function AuthedApp() {
   const { me, loading } = useMe();
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="profile" element={<Profile />} />
             <Route path="profile/:id" element={<Profile />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="posts/:id" element={<PostDetail />} />
           </Route>
 
           <Route
