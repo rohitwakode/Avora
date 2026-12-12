@@ -10,8 +10,12 @@ import type {
   UserRes,
 } from './types';
 
-export const API_URL: string =
-  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080';
+const configuredApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+const defaultProductionApiUrl = 'https://avaro-sma.onrender.com';
+export const API_URL = (
+  configuredApiUrl ||
+  (import.meta.env.DEV ? 'http://localhost:8080' : defaultProductionApiUrl)
+).replace(/\/+$/, '');
 
 let authToken: string | null = localStorage.getItem('token');
 
@@ -54,6 +58,10 @@ function formatErrorValue(value: unknown): string | null {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!API_URL) {
+    throw new Error('The API is not configured. Set VITE_API_URL and redeploy.');
+  }
+
   const headers = new Headers(init.headers);
   if (authToken) headers.set('Authorization', `Bearer ${authToken}`);
   if (

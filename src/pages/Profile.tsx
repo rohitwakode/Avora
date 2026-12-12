@@ -115,7 +115,10 @@ export default function Profile() {
     navigate(`/profile/${targetUserId}`);
   }
 
-  if (meLoading || !me || loading) {
+  const expectedProfileId = viewedUserId ?? me?.id;
+  const showingExpectedProfile = viewedProfile?.id === expectedProfileId;
+
+  if (meLoading || !me || (loading && !showingExpectedProfile)) {
     return (
       <div className="flex items-center justify-center py-28 text-[#8E8E93]">
         <Loader2 className="h-7 w-7 animate-spin" />

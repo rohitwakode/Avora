@@ -1,10 +1,11 @@
 
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
+import { API_URL } from "./lib/api";
 
 export const stompClient = new Client({
   webSocketFactory: () =>
-    new SockJS(`${import.meta.env.VITE_API_URL}/ws`),
+    new SockJS(`${API_URL}/ws`),
 
   reconnectDelay: 5000,
 

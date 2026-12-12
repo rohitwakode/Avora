@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Film, Image as ImageIcon, Loader2, Camera } from 'lucide-react';
 import { createPost, createReel, createStory } from '@/lib/api';
@@ -14,6 +14,12 @@ export default function Create() {
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   function pickFile(e: React.ChangeEvent<HTMLInputElement>, kind: Tab) {
     const f = e.target.files?.[0] ?? null;
