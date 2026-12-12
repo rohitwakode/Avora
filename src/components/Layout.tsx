@@ -181,7 +181,7 @@ export default function Layout({ me }: LayoutProps) {
             <button
               type="button"
               onClick={() => navigate('/profile')}
-              className="flex h-12 w-full items-center justify-center gap-4 rounded-xl text-left font-semibold hover:bg-neutral-50 xl:justify-start xl:px-3"
+              className="flex h-12 w-full items-center justify-center gap-4 rounded-xl text-left font-normal hover:bg-neutral-50 xl:justify-start xl:px-3"
               aria-label={`${me.name}'s profile`}
             >
               <Avatar name={me.name} image={me.image} size="sm" />
