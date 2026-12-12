@@ -267,7 +267,7 @@ export default function ChatRoom() {
   )?.user;
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8rem)] max-w-3xl flex-col border-x border-neutral-200/80 bg-surface shadow-[0_8px_30px_rgba(0,0,0,0.06)] md:h-dvh">
+    <div className="mx-auto flex h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-3xl flex-col border-x border-neutral-200/80 bg-surface shadow-[0_8px_30px_rgba(0,0,0,0.06)] md:h-dvh">
       {/* Header */}
       <header className="flex items-center gap-3 border-b border-neutral-200/80 bg-surface/95 px-4 py-3.5 backdrop-blur sm:px-5">
         <button

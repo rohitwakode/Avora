@@ -125,7 +125,7 @@ export default function Layout({ me }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-transparent text-neutral-900">
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-surface/70 backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-surface/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
         <div className="flex h-14 items-center justify-between px-5">
           <span className="text-lg font-black tracking-[0.24em]">
             AVORA<span className="text-accent">.</span>
@@ -190,7 +190,7 @@ export default function Layout({ me }: LayoutProps) {
           )}
         </aside>
 
-        <main className="min-w-0 flex-1 bg-transparent pb-20 md:pb-0">
+        <main className="min-w-0 flex-1 bg-transparent pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-0">
           {!location.pathname.startsWith('/chats') && (
             <header className="sticky top-0 z-30 hidden h-[72px] items-center justify-center border-b border-neutral-200/80 bg-surface/80 px-6 backdrop-blur-xl md:flex">
               <div className="relative w-full max-w-[360px]">
@@ -267,7 +267,7 @@ export default function Layout({ me }: LayoutProps) {
       )}
 
       {/* Bottom nav (mobile) */}
-      <nav className="fixed bottom-3 left-3 right-3 z-40 rounded-2xl border border-neutral-200/80 bg-surface/90 px-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border border-neutral-200/80 bg-surface/95 px-2 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl md:hidden">
         <div className="flex h-16 items-center justify-around">
           {navItems.map(({ to, icon: Icon, label }) => (
             <NavLink
@@ -275,7 +275,7 @@ export default function Layout({ me }: LayoutProps) {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-2 transition-colors ${isActive ? 'bg-blue-50 text-accent' : 'text-neutral-500'}`
+                `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 transition-colors ${isActive ? 'bg-blue-50 text-accent' : 'text-neutral-500'}`
               }
               aria-label={label}
             >

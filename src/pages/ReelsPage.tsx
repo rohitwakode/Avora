@@ -42,7 +42,7 @@ export default function ReelsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-[calc(100dvh-8rem)] items-center justify-center bg-transparent text-neutral-400 md:h-[calc(100dvh-72px)]">
+      <div className="flex h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] items-center justify-center bg-transparent text-neutral-400 md:h-[calc(100dvh-72px)]">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -50,14 +50,14 @@ export default function ReelsPage() {
 
   if (reels.length === 0) {
     return (
-      <div className="flex h-[calc(100dvh-8rem)] items-center justify-center bg-transparent px-6 text-center text-sm text-neutral-500 md:h-[calc(100dvh-72px)]">
+      <div className="flex h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] items-center justify-center bg-transparent px-6 text-center text-sm text-neutral-500 md:h-[calc(100dvh-72px)]">
         <p>{loadError || 'No reels yet.'}</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[calc(100dvh-8rem)] snap-y snap-mandatory overflow-y-auto scroll-smooth bg-transparent md:h-[calc(100dvh-72px)]">
+    <div className="h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] snap-y snap-mandatory overflow-y-auto scroll-smooth bg-transparent md:h-[calc(100dvh-72px)]">
       {reels.map((reel, i) => (
         <ReelItem
           key={reel.id}

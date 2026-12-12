@@ -7,8 +7,3 @@
     @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-app;
   }
 }
-
-body,
-body * {
-  font-weight: 300 !important;
-}
